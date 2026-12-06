@@ -44,14 +44,22 @@ class CoatingRrfMergerService:
         dense_output: DenseLaneOutput,
         debias_report: DebiasReport,
         persist_intercepts: bool = True,
+        buyer_metrics: dict[str, Any] | None = None,
     ) -> FusionExecutionResult:
+        effective_buyer_metrics = request.buyer_metrics if buyer_metrics is None else buyer_metrics
         guard_eval = self.port_guard.evaluate_batches(
             request_id=request.request_id,
             port_code=request.port_code,
             query_time_utc=request.query_time_utc,
             batches=catalog_records,
             persist=persist_intercepts,
+            berth_class=request.berth_class,
+            buyer_metrics=effective_buyer_metrics,
         )
+        # Guard evaluation already digested the effective buyer thresholds,
+        # berth class, and active edition; reuse it so policy-default changes
+        # invalidate the cache even without a per-request override.
+        metric_digest = guard_eval.config_digest
         return self.calibrator.fuse(
             request_id=request.request_id,
             lex_output=lex_output,
@@ -60,6 +68,8 @@ class CoatingRrfMergerService:
             guard_eval=guard_eval,
             top_k=request.top_k,
             rrf_k_override=request.rrf_k,
+            buyer_metric_digest=metric_digest,
+            berth_class=request.berth_class,
         )
 
     def invalidate_cache(self) -> int:

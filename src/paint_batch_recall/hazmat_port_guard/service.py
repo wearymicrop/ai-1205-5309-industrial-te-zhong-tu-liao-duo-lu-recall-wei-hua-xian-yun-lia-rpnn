@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 
 from ..core.hazmat_wal import HazmatWalPool
 from ..flashpoint_ban_repo.contracts import PortEmbargoEdition
 from ..flashpoint_ban_repo.service import FlashpointBanRepoService
 from ..resin_lex_retriever.contracts import PaintBatchRecord
 from .contracts import PortGuardEvaluation
-from .rule_arbiter import PortRuleArbiter, persist_intercept_records
+from .rule_arbiter import (
+    DEFAULT_BUYER_TOLERANCE_RATIO,
+    DEFAULT_SCARCE_STOCK_MIN_LITERS,
+    PortRuleArbiter,
+    persist_intercept_records,
+)
 
 
 class HazmatPortGuardService:
@@ -23,10 +28,26 @@ class HazmatPortGuardService:
     ) -> None:
         self.wal = wal_pool
         self.ban_repo = ban_repo
-        defaults = (policy or {}).get("hazmat_defaults", {})
+        policy = policy or {}
+        defaults = policy.get("hazmat_defaults", {})
+        buyer_defaults = policy.get("buyer_metrics", {})
         self.arbiter = PortRuleArbiter(
             default_sea_flashpoint_c=float(defaults.get("sea_hold_flashpoint_min_c", 23.0)),
             default_blocked_un=defaults.get("un_class_blocked", ["UN1263-PGI"]),
+            default_hot_berth_flashpoint_c=float(defaults.get("hot_berth_flashpoint_min_c", 28.0)),
+            default_max_voc_g_per_l=float(defaults.get("max_voc_g_per_l", 420.0)),
+            default_hot_berth_voc_g_per_l=(
+                None
+                if defaults.get("hot_berth_max_voc_g_per_l") is None
+                else float(defaults["hot_berth_max_voc_g_per_l"])
+            ),
+            buyer_metric_limits=buyer_defaults.get("limits"),
+            buyer_tolerance_ratio=float(
+                buyer_defaults.get("tolerance_ratio", DEFAULT_BUYER_TOLERANCE_RATIO)
+            ),
+            scarce_stock_min_liters=float(
+                buyer_defaults.get("scarce_stock_min_liters", DEFAULT_SCARCE_STOCK_MIN_LITERS)
+            ),
         )
 
     def evaluate_batches(
@@ -37,6 +58,8 @@ class HazmatPortGuardService:
         batches: Sequence[PaintBatchRecord],
         edition_override: PortEmbargoEdition | None = None,
         persist: bool = True,
+        berth_class: str = "SEA_HOLD",
+        buyer_metrics: Mapping[str, Any] | None = None,
     ) -> PortGuardEvaluation:
         edition = (
             edition_override
@@ -48,6 +71,8 @@ class HazmatPortGuardService:
             port_code=port_code,
             batches=batches,
             edition=edition,
+            berth_class=berth_class,
+            buyer_metrics=buyer_metrics,
         )
         if persist:
             persist_intercept_records(self.wal, evaluation)

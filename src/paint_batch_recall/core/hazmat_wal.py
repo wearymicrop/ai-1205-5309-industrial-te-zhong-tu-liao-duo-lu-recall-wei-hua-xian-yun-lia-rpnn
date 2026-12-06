@@ -58,8 +58,15 @@ def load_policy_config(path: str | Path | None = None) -> dict[str, Any]:
         "hazmat_defaults": {
             "sea_hold_flashpoint_min_c": 23.0,
             "hot_berth_flashpoint_min_c": 28.0,
+            "hot_berth_max_voc_g_per_l": 360.0,
             "max_voc_g_per_l": 420.0,
             "un_class_blocked": ["UN1263-PGI"],
+        },
+        "buyer_metrics": {
+            "buyer_id": "BUYER-SHIPYARD-01",
+            "limits": {"min_flashpoint_c": 24.0, "max_voc_g_per_l": 430.0},
+            "tolerance_ratio": 0.05,
+            "scarce_stock_min_liters": 500.0,
         },
     }
 

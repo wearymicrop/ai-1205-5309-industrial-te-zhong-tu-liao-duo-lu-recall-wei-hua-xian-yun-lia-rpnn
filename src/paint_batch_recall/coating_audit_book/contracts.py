@@ -35,6 +35,10 @@ class AuditEntryRecord:
     conserved: bool
     metrics: RecallEvaluationMetrics
     created_at: str
+    degraded_count: int = 0
+    port_embargo_count: int = 0
+    buyer_metric_intercept_count: int = 0
+    reconciled: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -46,8 +50,12 @@ class AuditEntryRecord:
             "policy_digest": self.policy_digest,
             "allowed_count": self.allowed_count,
             "blocked_count": self.blocked_count,
+            "degraded_count": self.degraded_count,
+            "port_embargo_count": self.port_embargo_count,
+            "buyer_metric_intercept_count": self.buyer_metric_intercept_count,
             "total_candidates": self.total_candidates,
             "conserved": self.conserved,
+            "reconciled": self.reconciled,
             "metrics": self.metrics.to_dict(),
             "created_at": self.created_at,
         }
@@ -68,6 +76,12 @@ class RecallWorkflowResult:
     metrics: RecallEvaluationMetrics
     candidates: tuple[dict[str, Any], ...]
     intercepted: tuple[dict[str, Any], ...]
+    degraded: tuple[dict[str, Any], ...] = ()
+    berth_class: str = "SEA_HOLD"
+    reconciled: bool = False
+    port_embargo_count: int = 0
+    buyer_metric_intercept_count: int = 0
+    degraded_count: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -78,8 +92,14 @@ class RecallWorkflowResult:
             "edition_digest": self.edition_digest,
             "cache_key": self.cache_key,
             "cache_hit": self.cache_hit,
+            "berth_class": self.berth_class,
             "conserved": self.conserved,
+            "reconciled": self.reconciled,
+            "port_embargo_count": self.port_embargo_count,
+            "buyer_metric_intercept_count": self.buyer_metric_intercept_count,
+            "degraded_count": self.degraded_count,
             "metrics": self.metrics.to_dict(),
             "candidates": list(self.candidates),
             "intercepted": list(self.intercepted),
+            "degraded": list(self.degraded),
         }

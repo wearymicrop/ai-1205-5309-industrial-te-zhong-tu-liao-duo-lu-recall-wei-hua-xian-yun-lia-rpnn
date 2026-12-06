@@ -6,11 +6,29 @@
       "effective_start": "2026-12-10T00:00:00Z",
       "effective_end": "2026-12-20T00:00:00Z"
     },
-    "extreme_logits": [-500.0, -120.0, 0.0, 240.0, 500.0],
+    "extreme_logits": [
+      -500.0,
+      -120.0,
+      0.0,
+      240.0,
+      500.0
+    ],
     "large_offset_features": [
-      [100000.0, 100000.001, 100000.002],
-      [100000.003, 100000.001, 100000.002],
-      [100000.006, 100000.001, 100000.002]
+      [
+        100000.0,
+        100000.001,
+        100000.002
+      ],
+      [
+        100000.003,
+        100000.001,
+        100000.002
+      ],
+      [
+        100000.006,
+        100000.001,
+        100000.002
+      ]
     ],
     "empty_relevant_query": {
       "query_id": "Q-NO-HIT-99",
@@ -22,6 +40,32 @@
       "preferred_dft_microns": 100.0,
       "query_time_utc": "2026-12-10T08:00:00Z",
       "relevant_ids": []
+    },
+    "hot_berth_fallback_query": {
+      "query_id": "Q-HOT-BERTH-01",
+      "text": "epoxy carbon steel ballast tank imo pspc",
+      "target_port": "UNREGISTERED-PORT",
+      "target_substrate": "carbon steel",
+      "berth_class": "HOT_BERTH",
+      "required_flashpoint_min_c": 28.0,
+      "required_voc_max_g_per_l": 400.0,
+      "query_time_utc": "2026-12-10T08:00:00Z",
+      "top_k": 10
+    },
+    "buyer_metric_degradation_query": {
+      "query_id": "Q-BUYER-DEGRADE-01",
+      "text": "epoxy carbon steel ballast tank imo pspc",
+      "target_port": "CN-NGB-DRY3",
+      "target_substrate": "carbon steel",
+      "query_time_utc": "2026-12-10T08:00:00Z",
+      "buyer_metrics": {
+        "buyer_id": "BUYER-SHIPYARD-01",
+        "limits": {
+          "min_flashpoint_c": 27.0
+        },
+        "tolerance_ratio": 0.05,
+        "scarce_stock_min_liters": 500.0
+      }
     }
   }
 }

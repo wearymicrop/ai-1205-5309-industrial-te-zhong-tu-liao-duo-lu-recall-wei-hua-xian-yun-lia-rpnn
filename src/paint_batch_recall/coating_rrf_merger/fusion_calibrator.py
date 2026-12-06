@@ -67,8 +67,15 @@ class CoatingFusionCalibrator:
         edition_digest: str,
         rrf_k: int,
         candidate_signature: Sequence[tuple[str, int, int]],
+        buyer_metric_digest: str = "",
+        berth_class: str = "SEA_HOLD",
     ) -> str:
-        """Compute config-sensitive SHA-256 cache key."""
+        """Compute config-sensitive SHA-256 cache key.
+
+        The buyer-metric digest is part of the key so that any change to the
+        buyer's thresholds degrades the old ordering to a cache miss and forces
+        a full re-fusion, rather than serving a stale ranked list.
+        """
         payload = {
             "code_version": CODE_VERSION,
             "query_id": query_id,
@@ -77,6 +84,8 @@ class CoatingFusionCalibrator:
             "edition_digest": edition_digest,
             "rrf_k": rrf_k,
             "weights": [self.lex_weight, self.dense_weight, self.ips_weight, self.quantile_blend],
+            "berth_class": str(berth_class).upper(),
+            "buyer_metric_digest": buyer_metric_digest,
             "candidate_signature": list(candidate_signature),
         }
         return canonical_digest(payload)
@@ -90,6 +99,8 @@ class CoatingFusionCalibrator:
         guard_eval: PortGuardEvaluation,
         top_k: int = 10,
         rrf_k_override: int | None = None,
+        buyer_metric_digest: str | None = None,
+        berth_class: str = "SEA_HOLD",
     ) -> FusionExecutionResult:
         eff_k = max(1, int(rrf_k_override)) if rrf_k_override is not None else self.rrf_k
         lex_rank_map = {h.batch_id: h.rank for h in lex_output.hits}
@@ -98,11 +109,13 @@ class CoatingFusionCalibrator:
         dense_raw_map = {h.batch_id: h.dense_score for h in dense_output.hits}
 
         allowed_set = set(guard_eval.allowed_batch_ids)
+        degraded_by_id = {d.batch_id: d for d in guard_eval.degraded_records}
         union_ids = sorted((set(lex_rank_map) | set(dense_rank_map)) & allowed_set)
         signature = tuple(
             (bid, lex_rank_map.get(bid, 9999), dense_rank_map.get(bid, 9999))
             for bid in union_ids
         )
+        metric_digest = buyer_metric_digest or guard_eval.config_digest
         cache_key = self.build_cache_key(
             query_id=lex_output.query_id,
             port_code=guard_eval.port_code,
@@ -110,6 +123,8 @@ class CoatingFusionCalibrator:
             edition_digest=guard_eval.edition_digest,
             rrf_k=eff_k,
             candidate_signature=signature,
+            buyer_metric_digest=metric_digest,
+            berth_class=berth_class,
         )
         cached = self._cache.get(cache_key)
         if cached is not None:
@@ -123,7 +138,12 @@ class CoatingFusionCalibrator:
                 cache_hit=True,
                 candidates=cached.candidates[: max(1, top_k)],
                 intercepted=guard_eval.intercepted_records,
-                total_candidates=len(allowed_set) + len(guard_eval.intercepted_records),
+                total_candidates=cached.total_candidates,
+                degraded=guard_eval.degraded_records,
+                berth_class=guard_eval.berth_class,
+                buyer_metric_digest=metric_digest,
+                allowed_count=len(allowed_set),
+                fused_candidate_count=len(cached.candidates),
             )
 
         lex_quantiles = compute_empirical_quantiles(lex_raw_map)
@@ -145,6 +165,7 @@ class CoatingFusionCalibrator:
             quantile_term = self.lex_weight * lex_q + self.dense_weight * dense_q
             base_score = self.quantile_blend * quantile_term + (1.0 - self.quantile_blend) * rrf_norm
             fused = base_score * ips_uplift
+            deg = degraded_by_id.get(bid)
 
             scored.append(
                 FusedBatchCandidate(
@@ -157,6 +178,9 @@ class CoatingFusionCalibrator:
                     ips_weight=round(ips_w, 6),
                     raw_lex_score=round(lex_raw_map.get(bid, 0.0), 6),
                     raw_dense_score=round(dense_raw_map.get(bid, 0.0), 6),
+                    degraded=deg is not None,
+                    degraded_reason=(deg.reason_code if deg is not None else ""),
+                    degraded_voucher_id=(deg.voucher_id if deg is not None else ""),
                 )
             )
 
@@ -172,9 +196,13 @@ class CoatingFusionCalibrator:
                 ips_weight=c.ips_weight,
                 raw_lex_score=c.raw_lex_score,
                 raw_dense_score=c.raw_dense_score,
+                degraded=c.degraded,
+                degraded_reason=c.degraded_reason,
+                degraded_voucher_id=c.degraded_voucher_id,
             )
             for idx, c in enumerate(scored)
         )
+        total = len(allowed_set) + len(guard_eval.intercepted_records)
         result = FusionExecutionResult(
             request_id=request_id,
             query_id=lex_output.query_id,
@@ -185,7 +213,12 @@ class CoatingFusionCalibrator:
             cache_hit=False,
             candidates=ranked,
             intercepted=guard_eval.intercepted_records,
-            total_candidates=len(allowed_set) + len(guard_eval.intercepted_records),
+            total_candidates=total,
+            degraded=guard_eval.degraded_records,
+            berth_class=guard_eval.berth_class,
+            buyer_metric_digest=metric_digest,
+            allowed_count=len(allowed_set),
+            fused_candidate_count=len(ranked),
         )
         self._cache[cache_key] = result
         return FusionExecutionResult(
@@ -198,5 +231,10 @@ class CoatingFusionCalibrator:
             cache_hit=False,
             candidates=ranked[: max(1, top_k)],
             intercepted=guard_eval.intercepted_records,
-            total_candidates=result.total_candidates,
+            total_candidates=total,
+            degraded=guard_eval.degraded_records,
+            berth_class=guard_eval.berth_class,
+            buyer_metric_digest=metric_digest,
+            allowed_count=len(allowed_set),
+            fused_candidate_count=len(ranked),
         )

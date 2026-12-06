@@ -121,6 +121,16 @@ def run_degraded(db_path: str | None = None) -> dict[str, Any]:
                 exposure_rows=catalog_data["exposure_logs"],
                 query_payload=degraded_data["empty_relevant_query"],
             )
+            hot_berth_res = svc.run_recall_pipeline(
+                catalog_rows=catalog_data["catalog"],
+                exposure_rows=catalog_data["exposure_logs"],
+                query_payload=degraded_data["hot_berth_fallback_query"],
+            )
+            buyer_res = svc.run_recall_pipeline(
+                catalog_rows=catalog_data["catalog"],
+                exposure_rows=catalog_data["exposure_logs"],
+                query_payload=degraded_data["buyer_metric_degradation_query"],
+            )
             return {
                 "mode": "degraded",
                 "overlap_guard": overlap_error,
@@ -130,12 +140,29 @@ def run_degraded(db_path: str | None = None) -> dict[str, Any]:
                 "welford_constant_dims": list(stats.constant_dims),
                 "welford_finite": all(all(abs(x) < 1e6 for x in r) for r in norm_rows),
                 "empty_relevant_metrics": empty_res.metrics.to_dict(),
+                "hot_berth_fallback": {
+                    "edition_id": hot_berth_res.edition_id,
+                    "berth_class": hot_berth_res.berth_class,
+                    "intercepted": [i["batch_id"] for i in hot_berth_res.intercepted],
+                },
+                "buyer_metric_degradation": {
+                    "reconciled": buyer_res.reconciled,
+                    "port_embargo_count": buyer_res.port_embargo_count,
+                    "buyer_metric_intercept_count": buyer_res.buyer_metric_intercept_count,
+                    "degraded_count": buyer_res.degraded_count,
+                    "degraded": [d["batch_id"] for d in buyer_res.degraded],
+                },
             }
         finally:
             svc.close()
 
 
-def run_recall_query(query_text: str, port_code: str, top_k: int) -> dict[str, Any]:
+def run_recall_query(
+    query_text: str,
+    port_code: str,
+    top_k: int,
+    berth_class: str = "SEA_HOLD",
+) -> dict[str, Any]:
     sdir = _sample_dir()
     catalog_data = _load_json(sdir / "shipyard_coating_catalog.json")
     rollout_data = _load_json(sdir / "hazmat_ban_rollout.json")
@@ -153,6 +180,7 @@ def run_recall_query(query_text: str, port_code: str, top_k: int) -> dict[str, A
                     "target_substrate": query_text,
                     "query_time_utc": "2026-12-10T08:00:00Z",
                     "top_k": top_k,
+                    "berth_class": berth_class,
                 },
             )
             return res.to_dict()
@@ -160,7 +188,12 @@ def run_recall_query(query_text: str, port_code: str, top_k: int) -> dict[str, A
             svc.close()
 
 
-def run_guard_check(port_code: str, at_time_utc: str) -> dict[str, Any]:
+def run_guard_check(
+    port_code: str,
+    at_time_utc: str,
+    berth_class: str = "SEA_HOLD",
+    buyer_metrics: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     sdir = _sample_dir()
     catalog_data = _load_json(sdir / "shipyard_coating_catalog.json")
     rollout_data = _load_json(sdir / "hazmat_ban_rollout.json")
@@ -176,6 +209,8 @@ def run_guard_check(port_code: str, at_time_utc: str) -> dict[str, Any]:
                 port_code=port_code,
                 query_time_utc=at_time_utc,
                 batches=records,
+                berth_class=berth_class,
+                buyer_metrics=buyer_metrics,
             )
             return ev.to_dict()
         finally:
@@ -192,10 +227,12 @@ def main(argv: list[str] | None = None) -> int:
     p_recall.add_argument("--query", default="epoxy ballast tank")
     p_recall.add_argument("--port", default="CN-NGB-DRY3")
     p_recall.add_argument("--top-k", type=int, default=6)
+    p_recall.add_argument("--berth-class", default="SEA_HOLD", choices=["SEA_HOLD", "HOT_BERTH"])
 
     p_guard = sub.add_parser("guard-check", help="Evaluate hazmat port embargo rules")
     p_guard.add_argument("--port", default="CN-NGB-DRY3")
     p_guard.add_argument("--at", default="2026-12-10T08:00:00Z")
+    p_guard.add_argument("--berth-class", default="SEA_HOLD", choices=["SEA_HOLD", "HOT_BERTH"])
 
     args = parser.parse_args(argv)
     db_override = os.environ.get("PAINT_DB_PATH")
@@ -204,9 +241,9 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "degraded":
         payload = run_degraded(db_override)
     elif args.command == "recall":
-        payload = run_recall_query(args.query, args.port, args.top_k)
+        payload = run_recall_query(args.query, args.port, args.top_k, berth_class=args.berth_class)
     elif args.command == "guard-check":
-        payload = run_guard_check(args.port, args.at)
+        payload = run_guard_check(args.port, args.at, berth_class=args.berth_class)
     else:
         parser.error(f"Unknown command: {args.command}")
         return 2

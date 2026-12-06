@@ -9,7 +9,7 @@
 - `resin_lex_retriever`: 基于树脂类型、防腐标准号、底材词元与固化配比字段加权 BM25 倒排检索。
 - `substrate_embed_lane`: 融合字符哈希投影与理化属性（闪点、VOC、干膜厚度、耐温上限）的 Welford 标准化稠密向量检索。
 - `flashpoint_ban_repo`: 管理 SQLite WAL 危化闪点限运与口岸禁运台账，校验 `[start, end)` 半开时间窗重叠及 CAS 乐观锁换版。
-- `hazmat_port_guard`: 依据确定性规则优先级仲裁船用涂料批号的闭杯闪点、UN 危险品类别与口岸禁运约束，输出拦截凭证。
+- `hazmat_port_guard`: 依据确定性规则优先级仲裁船用涂料批号的闭杯闪点、VOC、UN 危险品类别与口岸禁运约束，单条规则同时判定三维危化条件；无生效限运时按泊位类型（`SEA_HOLD` / `HOT_BERTH`）接管配置默认上限；买家指标硬拦对微超标紧缺库存出具降级保留凭证，并按来源（`PORT_EMBARGO` / `BUYER_METRIC`）与口岸禁运分记。
 - `spec_pos_debias`: 基于展示位置曝光日志估计逆倾向权重（IPS），采用 max-shifted LogSumExp/Softmax 稳定数值并处理空相关集。
 - `coating_rrf_merger`: 执行分位数/RRF 异构分数校准与 IPS 纠偏融合，结合 `SHA-256` 策略与限运版本摘要实现缓存自动失效。
 - `coating_audit_book`: 编排端到端检索与危化联动核验，落盘审计账本并检验守恒指标与历史重放一致性。
@@ -20,7 +20,7 @@
 # 运行标准全链路演示（输出 JSON）
 PYTHONPATH=src python3 -m paint_batch_recall.cli demo
 
-# 运行脏数据与退化场景演示（异构尺度放大、极值 logits、陈旧乐观锁、重叠限运窗）
+# 运行脏数据与退化场景演示（异构尺度放大、极值 logits、陈旧乐观锁、重叠限运窗、热泊位兜底、买家指标降级）
 PYTHONPATH=src python3 -m paint_batch_recall.cli degraded
 
 # 启动标准库 HTTP API 服务（默认端口 18409）

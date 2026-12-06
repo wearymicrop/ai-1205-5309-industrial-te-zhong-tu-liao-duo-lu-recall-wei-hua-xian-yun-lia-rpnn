@@ -137,6 +137,8 @@ class PaintRequestHandler(BaseHTTPRequestHandler):
                     port_code=str(body.get("port_code", "CN-NGB-DRY3")),
                     query_time_utc=str(body.get("query_time_utc", "2026-12-10T08:00:00Z")),
                     batches=catalog,
+                    berth_class=str(body.get("berth_class", "SEA_HOLD")),
+                    buyer_metrics=body.get("buyer_metrics"),
                 )
                 self._send_json(HTTPStatus.OK, ev.to_dict())
                 return

@@ -66,6 +66,8 @@ class CoatingAuditBookService:
         query_time = str(query_payload.get("query_time_utc", "2026-12-10T08:00:00Z"))
         top_k = int(query_payload.get("top_k", 10))
         rrf_k = query_payload.get("rrf_k")
+        berth_class = str(query_payload.get("berth_class", "SEA_HOLD"))
+        buyer_metrics = query_payload.get("buyer_metrics")
 
         lex_out = self.lex_service.retrieve(
             records,
@@ -99,6 +101,8 @@ class CoatingAuditBookService:
                 query_time_utc=query_time,
                 top_k=top_k,
                 rrf_k=int(rrf_k) if rrf_k is not None else None,
+                berth_class=berth_class,
+                buyer_metrics=buyer_metrics if isinstance(buyer_metrics, dict) else None,
             ),
             catalog_records=records,
             lex_output=lex_out,
@@ -124,6 +128,12 @@ class CoatingAuditBookService:
             metrics=audit_row.metrics,
             candidates=tuple(c.to_dict() for c in fusion.candidates),
             intercepted=tuple(i.to_dict() for i in fusion.intercepted),
+            degraded=tuple(d.to_dict() for d in fusion.degraded),
+            berth_class=fusion.berth_class,
+            reconciled=audit_row.reconciled,
+            port_embargo_count=audit_row.port_embargo_count,
+            buyer_metric_intercept_count=audit_row.buyer_metric_intercept_count,
+            degraded_count=audit_row.degraded_count,
         )
 
     def list_audit_entries(self, limit: int = 50) -> list[dict[str, Any]]:

@@ -46,3 +46,5 @@
 ## 5. 运行边界与非目标范围
 
 - 当前危化限运规则聚焦闭杯闪点、VOC 含量与 UN 包装类别，不包含混装化学反应矩阵（如强氧化剂与有机过氧化物隔舱配载）。
+- 买家指标硬拦采用「微超标 + 紧缺库存」降级保留策略：超出上限不超过 `buyer_metrics.tolerance_ratio` 且 `stock_liters` 不低于 `scarce_stock_min_liters` 的批号进入可施工排序单，同时出具 `source=BUYER_METRIC` 的降级保留凭证；其余买家指标违规仍硬拦为 `BUYER_METRIC` 拦截记录。买家指标阈值摘入融合缓存键，任何改动都会失效旧排序并强制重算。
+- 无生效限运版本时，`hot_berth` 泊位按 `hazmat_defaults.hot_berth_flashpoint_min_c` 与 `hot_berth_max_voc_g_per_l` 同时接管闪点与 VOC 上限，不回退为只校验闪点。
