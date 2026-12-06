@@ -1,0 +1,51 @@
+{
+  "editions": [
+    {
+      "edition_id": "EMB-2026-12-A",
+      "port_code": "CN-NGB-DRY3",
+      "effective_start": "2026-12-01T00:00:00Z",
+      "effective_end": "2026-12-15T00:00:00Z",
+      "status": "ACTIVE",
+      "lock_version": 1,
+      "rules": [
+        {
+          "rule_id": "RULE-FP-25",
+          "priority": 10,
+          "rule_kind": "MIN_FLASHPOINT",
+          "min_flashpoint_c": 25.0,
+          "max_voc_g_per_l": 420.0,
+          "blocked_un_classes": ["UN1263-PGI", "UN1263-PGII"],
+          "reason_code": "FLASHPOINT_BELOW_PORT_MIN"
+        },
+        {
+          "rule_id": "RULE-VOC-380",
+          "priority": 20,
+          "rule_kind": "MAX_VOC",
+          "min_flashpoint_c": 0.0,
+          "max_voc_g_per_l": 380.0,
+          "blocked_un_classes": [],
+          "reason_code": "BERTH_VOC_EXCEEDED"
+        }
+      ]
+    },
+    {
+      "edition_id": "EMB-2026-12-B",
+      "port_code": "CN-NGB-DRY3",
+      "effective_start": "2026-12-15T00:00:00Z",
+      "effective_end": "2026-12-31T00:00:00Z",
+      "status": "STAGED",
+      "lock_version": 1,
+      "rules": [
+        {
+          "rule_id": "RULE-FP-30",
+          "priority": 5,
+          "rule_kind": "MIN_FLASHPOINT",
+          "min_flashpoint_c": 30.0,
+          "max_voc_g_per_l": 300.0,
+          "blocked_un_classes": ["UN1263-PGI", "UN1263-PGII"],
+          "reason_code": "FLASHPOINT_BELOW_PORT_MIN"
+        }
+      ]
+    }
+  ]
+}

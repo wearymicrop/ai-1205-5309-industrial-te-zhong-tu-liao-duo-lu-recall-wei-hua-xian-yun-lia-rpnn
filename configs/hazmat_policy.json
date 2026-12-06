@@ -1,0 +1,32 @@
+{
+  "policy_version": "2026.12.hazmat-v1",
+  "bm25": {
+    "k1": 1.5,
+    "b": 0.75,
+    "field_weights": {
+      "resin_family": 2.4,
+      "substrate_tags": 2.1,
+      "spec_code": 2.8,
+      "curing_notes": 1.2
+    }
+  },
+  "dense": {
+    "dim": 24,
+    "variance_eps": 1e-8
+  },
+  "fusion": {
+    "rrf_k": 60,
+    "lex_weight": 0.45,
+    "dense_weight": 0.35,
+    "ips_weight": 0.20,
+    "quantile_blend": 0.50,
+    "ips_propensity_floor": 0.05,
+    "logit_temperature": 1.10
+  },
+  "hazmat_defaults": {
+    "sea_hold_flashpoint_min_c": 23.0,
+    "hot_berth_flashpoint_min_c": 28.0,
+    "max_voc_g_per_l": 420.0,
+    "un_class_blocked": ["UN1263-PGI"]
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "catalog": [
+    {
+      "batch_id": "PB-EPX-901",
+      "product_name": "MarineShield 880 High-Build Epoxy Primer",
+      "resin_family": "epoxy polyamide",
+      "substrate_tags": "shotblasted carbon steel ballast tank imo pspc",
+      "spec_code": "ISO12944-C5M PSPC-WBT",
+      "curing_notes": "two-component amine adduct low-temp cure -5C",
+      "flashpoint_c": 31.5,
+      "voc_g_per_l": 245.0,
+      "dft_microns": 250.0,
+      "max_temp_c": 120.0,
+      "un_class": "UN1263-PGIII",
+      "warehouse_bay": "BAY-N3-04",
+      "stock_liters": 4200.0
+    },
+    {
+      "batch_id": "PB-ZNC-402",
+      "product_name": "ZincGuard 75 Inorganic Silicate Shop Primer",
+      "resin_family": "ethyl silicate zinc rich",
+      "substrate_tags": "sa2.5 carbon steel hull plate weldable shop primer",
+      "spec_code": "SSPC-Paint20-Type1 ISO12944-C5M",
+      "curing_notes": "moisture cure ethyl silicate rapid dry",
+      "flashpoint_c": 14.0,
+      "voc_g_per_l": 390.0,
+      "dft_microns": 25.0,
+      "max_temp_c": 400.0,
+      "un_class": "UN1263-PGII",
+      "warehouse_bay": "BAY-H1-09",
+      "stock_liters": 1800.0
+    },
+    {
+      "batch_id": "PB-PSX-518",
+      "product_name": "SiloxTop 920 Isocyanate-Free Polysiloxane Finish",
+      "resin_family": "epoxy polysiloxane",
+      "substrate_tags": "superstructure topside deck weather uv retention",
+      "spec_code": "ISO12944-C5H NORSOK-M501",
+      "curing_notes": "ambient moisture hybrid siloxane gloss coat",
+      "flashpoint_c": 38.0,
+      "voc_g_per_l": 180.0,
+      "dft_microns": 125.0,
+      "max_temp_c": 160.0,
+      "un_class": "UN1263-PGIII",
+      "warehouse_bay": "BAY-N1-02",
+      "stock_liters": 3100.0
+    },
+    {
+      "batch_id": "PB-AFL-330",
+      "product_name": "HydroGlide SPC Self-Polishing Antifouling",
+      "resin_family": "silyl acrylate antifouling",
+      "substrate_tags": "underwater hull boottop copper-free fouling control",
+      "spec_code": "AFS-CONVENTION-2023",
+      "curing_notes": "single-pack hydrolyzing silyl polymer",
+      "flashpoint_c": 26.0,
+      "voc_g_per_l": 365.0,
+      "dft_microns": 150.0,
+      "max_temp_c": 65.0,
+      "un_class": "UN1263-PGIII",
+      "warehouse_bay": "BAY-S2-11",
+      "stock_liters": 2650.0
+    },
+    {
+      "batch_id": "PB-EPX-907",
+      "product_name": "BallastGuard 950 Solvent-Free Epoxy",
+      "resin_family": "epoxy amine solvent-free",
+      "substrate_tags": "carbon steel ballast tank potable water cargo hold",
+      "spec_code": "IMO-PSPC-215 ISO12944-Im2",
+      "curing_notes": "zero-solvent heated plural-component spray",
+      "flashpoint_c": 68.0,
+      "voc_g_per_l": 12.0,
+      "dft_microns": 320.0,
+      "max_temp_c": 110.0,
+      "un_class": "NON-HAZMAT",
+      "warehouse_bay": "BAY-N4-01",
+      "stock_liters": 5400.0
+    },
+    {
+      "batch_id": "PB-PUF-210",
+      "product_name": "UreDeck 610 Aliphatic Polyurethane Topcoat",
+      "resin_family": "acrylic polyurethane",
+      "substrate_tags": "stainless steel aluminum superstructure topside",
+      "spec_code": "ISO12944-C4-C5M",
+      "curing_notes": "aliphatic isocyanate gloss finish fast recoat",
+      "flashpoint_c": 27.5,
+      "voc_g_per_l": 340.0,
+      "dft_microns": 60.0,
+      "max_temp_c": 120.0,
+      "un_class": "UN1263-PGIII",
+      "warehouse_bay": "BAY-S1-06",
+      "stock_liters": 2200.0
+    }
+  ],
+  "exposure_logs": [
+    {"batch_id": "PB-EPX-901", "display_rank": 1, "clicked": 1, "ordered": 1},
+    {"batch_id": "PB-ZNC-402", "display_rank": 2, "clicked": 1, "ordered": 0},
+    {"batch_id": "PB-PSX-518", "display_rank": 4, "clicked": 1, "ordered": 1},
+    {"batch_id": "PB-EPX-907", "display_rank": 6, "clicked": 1, "ordered": 1},
+    {"batch_id": "PB-AFL-330", "display_rank": 3, "clicked": 0, "ordered": 0},
+    {"batch_id": "PB-PUF-210", "display_rank": 5, "clicked": 1, "ordered": 0}
+  ],
+  "queries": [
+    {
+      "query_id": "Q-WBT-01",
+      "text": "epoxy carbon steel ballast tank imo pspc",
+      "target_port": "CN-NGB-DRY3",
+      "target_substrate": "carbon steel",
+      "required_flashpoint_min_c": 25.0,
+      "required_voc_max_g_per_l": 400.0,
+      "preferred_dft_microns": 280.0,
+      "query_time_utc": "2026-12-10T08:00:00Z",
+      "relevant_ids": ["PB-EPX-901", "PB-EPX-907"]
+    }
+  ]
+}

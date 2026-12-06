@@ -1,0 +1,27 @@
+{
+  "scenarios": {
+    "overlapping_embargo_window": {
+      "edition_id": "EMB-2026-12-OVERLAP",
+      "port_code": "CN-NGB-DRY3",
+      "effective_start": "2026-12-10T00:00:00Z",
+      "effective_end": "2026-12-20T00:00:00Z"
+    },
+    "extreme_logits": [-500.0, -120.0, 0.0, 240.0, 500.0],
+    "large_offset_features": [
+      [100000.0, 100000.001, 100000.002],
+      [100000.003, 100000.001, 100000.002],
+      [100000.006, 100000.001, 100000.002]
+    ],
+    "empty_relevant_query": {
+      "query_id": "Q-NO-HIT-99",
+      "text": "fluoropolymer aerospace ceramic thermal shield",
+      "target_port": "CN-NGB-DRY3",
+      "target_substrate": "titanium",
+      "required_flashpoint_min_c": 25.0,
+      "required_voc_max_g_per_l": 350.0,
+      "preferred_dft_microns": 100.0,
+      "query_time_utc": "2026-12-10T08:00:00Z",
+      "relevant_ids": []
+    }
+  }
+}
